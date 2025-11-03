@@ -51,12 +51,10 @@ func (h *handlersImpl) GetAll() []*Description {
 
 		// Member management
 		{"/v1/members", h.listMembers, "GET"},
+		{"/v1/members/stats", h.getStats, "GET"}, // Must come before {userId} route
 		{"/v1/members/{userId}", h.getMember, "GET"},
 		{"/v1/members/{userId}", h.updateMember, "PATCH"},
 		{"/v1/members/{userId}", h.removeMember, "DELETE"},
-
-		// Statistics (bonus endpoint)
-		{"/v1/members/stats", h.getStats, "GET"},
 	}
 }
 

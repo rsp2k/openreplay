@@ -1,0 +1,32 @@
+services:
+  members-api-test:
+    image: golang:1.25.2-alpine
+    working_dir: /app/backend
+    command: go run ./cmd/members-test/main.go
+    volumes:
+      - ../../..:/app
+    environment:
+      - POSTGRES_HOST=deejay-openreplay-postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=663e14b87aff8b4c547e3b2fdaddcf1c
+      - POSTGRES_DB=openreplay
+      - PORT=8080
+      - EMAIL_ENABLED=false
+      - INVITATION_BASE_URL=http://localhost:3000
+    ports:
+      - "8080:8080"
+    networks:
+      - deejay-openreplay_openreplay-net
+    depends_on:
+      - postgres-check
+
+  postgres-check:
+    image: alpine
+    command: echo "Using existing postgres container"
+    networks:
+      - deejay-openreplay_openreplay-net
+
+networks:
+  deejay-openreplay_openreplay-net:
+    external: true

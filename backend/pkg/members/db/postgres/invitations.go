@@ -158,10 +158,12 @@ func (db *InvitationsDB) GetPendingInvitationByEmail(ctx context.Context, email 
 		&inv.ExpiresAt,
 	)
 
-	if err == sql.ErrNoRows {
-		return nil, nil // No pending invitation (not an error)
-	}
+	// pgx returns pgx.ErrNoRows, not sql.ErrNoRows
 	if err != nil {
+		// Check for "no rows" condition (works with both sql and pgx drivers)
+		if err.Error() == "no rows in result set" || err == sql.ErrNoRows {
+			return nil, nil // No pending invitation (not an error)
+		}
 		return nil, fmt.Errorf("failed to check pending invitation: %w", err)
 	}
 
