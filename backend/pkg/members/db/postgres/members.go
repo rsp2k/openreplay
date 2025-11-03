@@ -151,8 +151,7 @@ func (db *MembersDB) ListMembers(ctx context.Context, filters *service.ListMembe
 		SELECT user_id, email, name, role, created_at, api_key
 	` + queryBase + `
 		ORDER BY created_at DESC
-		LIMIT $` + fmt.Sprintf("%d", argCount) + ` OFFSET $` + fmt.Sprintf("%d", argCount+1)
-	`
+	` + fmt.Sprintf(" LIMIT $%d OFFSET $%d", argCount, argCount+1)
 
 	args = append(args, filters.Limit, filters.Offset)
 

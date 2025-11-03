@@ -26,7 +26,7 @@ func (db *InvitationsDB) CreateInvitation(ctx context.Context, req *service.Invi
 		INSERT INTO public.invitations (email, role, name, token, token_hash, created_by, expires_at, created_at)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
 		RETURNING invitation_id, email, role, name, created_by, created_at, expires_at
-	`
+`
 
 	inv := &service.Invitation{
 		Token: token,
@@ -65,7 +65,7 @@ func (db *InvitationsDB) GetInvitationByID(ctx context.Context, invitationID int
 		       sent_at, accepted_at, accepted_by, revoked_at, revoked_by, revoke_reason
 		FROM public.invitations
 		WHERE invitation_id = $1
-	`
+`
 
 	inv := &service.Invitation{}
 	err := db.pool.QueryRow(ctx, query, invitationID).Scan(
@@ -103,7 +103,7 @@ func (db *InvitationsDB) GetInvitationByToken(ctx context.Context, tokenHash str
 		       sent_at, accepted_at, accepted_by, revoked_at, revoked_by, revoke_reason
 		FROM public.invitations
 		WHERE token_hash = $1
-	`
+`
 
 	inv := &service.Invitation{}
 	err := db.pool.QueryRow(ctx, query, tokenHash).Scan(
@@ -145,7 +145,7 @@ func (db *InvitationsDB) GetPendingInvitationByEmail(ctx context.Context, email 
 		  AND expires_at > NOW()
 		ORDER BY created_at DESC
 		LIMIT 1
-	`
+`
 
 	inv := &service.Invitation{}
 	err := db.pool.QueryRow(ctx, query, email).Scan(
@@ -175,7 +175,7 @@ func (db *InvitationsDB) ListInvitations(ctx context.Context, filters *service.L
 	queryBase := `
 		FROM public.invitations
 		WHERE 1=1
-	`
+`
 	args := []interface{}{}
 	argCount := 1
 
@@ -214,8 +214,7 @@ func (db *InvitationsDB) ListInvitations(ctx context.Context, filters *service.L
 		       sent_at, accepted_at, accepted_by, revoked_at, revoked_by, revoke_reason
 	` + queryBase + `
 		ORDER BY created_at DESC
-		LIMIT $` + fmt.Sprintf("%d", argCount) + ` OFFSET $` + fmt.Sprintf("%d", argCount+1)
-	`
+	` + fmt.Sprintf(" LIMIT $%d OFFSET $%d", argCount, argCount+1)
 
 	args = append(args, filters.Limit, filters.Offset)
 
@@ -259,7 +258,7 @@ func (db *InvitationsDB) UpdateInvitationSent(ctx context.Context, invitationID 
 		UPDATE public.invitations
 		SET sent_at = NOW()
 		WHERE invitation_id = $1
-	`
+`
 
 	result, err := db.pool.Exec(ctx, query, invitationID)
 	if err != nil {
@@ -281,7 +280,7 @@ func (db *InvitationsDB) AcceptInvitation(ctx context.Context, invitationID int,
 		WHERE invitation_id = $1
 		  AND accepted_at IS NULL
 		  AND revoked_at IS NULL
-	`
+`
 
 	result, err := db.pool.Exec(ctx, query, invitationID, userID)
 	if err != nil {
@@ -303,7 +302,7 @@ func (db *InvitationsDB) RevokeInvitation(ctx context.Context, invitationID int,
 		WHERE invitation_id = $1
 		  AND accepted_at IS NULL
 		  AND revoked_at IS NULL
-	`
+`
 
 	result, err := db.pool.Exec(ctx, query, invitationID, actorID, reason)
 	if err != nil {
@@ -327,7 +326,7 @@ func (db *InvitationsDB) GetInvitationStats(ctx context.Context) (*service.Invit
 			COUNT(*) FILTER (WHERE revoked_at IS NOT NULL) as revoked,
 			COUNT(*) FILTER (WHERE accepted_at IS NULL AND revoked_at IS NULL AND expires_at <= NOW()) as expired
 		FROM public.invitations
-	`
+`
 
 	stats := &service.InvitationStats{}
 	err := db.pool.QueryRow(ctx, query).Scan(
@@ -352,7 +351,7 @@ func (db *InvitationsDB) GetInvitationEvents(ctx context.Context, invitationID i
 		FROM public.invitation_events
 		WHERE invitation_id = $1
 		ORDER BY created_at DESC
-	`
+`
 
 	rows, err := db.pool.Query(ctx, query, invitationID)
 	if err != nil {
@@ -388,7 +387,7 @@ func (db *InvitationsDB) CreateInvitationEvent(ctx context.Context, invitationID
 	query := `
 		INSERT INTO public.invitation_events (invitation_id, event_type, actor_id, created_at)
 		VALUES ($1, $2, $3, NOW())
-	`
+`
 
 	_, err := db.pool.Exec(ctx, query, invitationID, eventType, actorID)
 	if err != nil {

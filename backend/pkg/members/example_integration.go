@@ -41,6 +41,10 @@ func ExampleIntegration() {
 
 	// This would be the actual integration code:
 	// initializeMembersService(dbPool, emailConfig, serviceConfig)
+
+	// Suppress unused variable warnings for this example
+	_ = emailConfig
+	_ = serviceConfig
 }
 
 // InitializeMembersService initializes the members service and returns API handlers
